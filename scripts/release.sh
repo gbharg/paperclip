@@ -115,7 +115,7 @@ const { readFileSync } = require('fs');
 const { resolve } = require('path');
 const root = '$REPO_ROOT';
 const dirs = ['packages/shared', 'packages/adapter-utils', 'packages/db',
-  'packages/adapters/claude-local', 'packages/adapters/codex-local', 'packages/adapters/opencode-local', 'packages/adapters/openclaw-gateway',
+  'packages/adapters/claude-local', 'packages/adapters/codex-local', 'packages/adapters/cursor-local', 'packages/adapters/opencode-local', 'packages/adapters/pi-local', 'packages/adapters/openclaw-gateway',
   'server', 'cli'];
 const names = [];
 for (const d of dirs) {
@@ -151,9 +151,7 @@ console.log(names.join('\n'));
 
   # Remove temporary build artifacts
   rm -rf "$REPO_ROOT/server/ui-dist"
-  for pkg_dir in server packages/adapters/claude-local packages/adapters/codex-local; do
-    rm -rf "$REPO_ROOT/$pkg_dir/skills"
-  done
+  node "$REPO_ROOT/scripts/sync-package-skills.mjs" --clean
 
   # Stage release files, commit, and tag
   echo ""
@@ -221,7 +219,7 @@ const { resolve } = require('path');
 const root = '$REPO_ROOT';
 const wsYaml = readFileSync(resolve(root, 'pnpm-workspace.yaml'), 'utf8');
 const dirs = ['packages/shared', 'packages/adapter-utils', 'packages/db',
-  'packages/adapters/claude-local', 'packages/adapters/codex-local', 'packages/adapters/opencode-local', 'packages/adapters/openclaw-gateway',
+  'packages/adapters/claude-local', 'packages/adapters/codex-local', 'packages/adapters/cursor-local', 'packages/adapters/opencode-local', 'packages/adapters/pi-local', 'packages/adapters/openclaw-gateway',
   'server', 'cli'];
 const names = [];
 for (const d of dirs) {
@@ -278,7 +276,9 @@ pnpm --filter @paperclipai/adapter-utils build
 pnpm --filter @paperclipai/db build
 pnpm --filter @paperclipai/adapter-claude-local build
 pnpm --filter @paperclipai/adapter-codex-local build
+pnpm --filter @paperclipai/adapter-cursor-local build
 pnpm --filter @paperclipai/adapter-opencode-local build
+pnpm --filter @paperclipai/adapter-pi-local build
 pnpm --filter @paperclipai/adapter-openclaw-gateway build
 pnpm --filter @paperclipai/server build
 
@@ -288,10 +288,7 @@ rm -rf "$REPO_ROOT/server/ui-dist"
 cp -r "$REPO_ROOT/ui/dist" "$REPO_ROOT/server/ui-dist"
 
 # Bundle skills into packages that need them (adapters + server)
-for pkg_dir in server packages/adapters/claude-local packages/adapters/codex-local; do
-  rm -rf "$REPO_ROOT/$pkg_dir/skills"
-  cp -r "$REPO_ROOT/skills" "$REPO_ROOT/$pkg_dir/skills"
-done
+node "$REPO_ROOT/scripts/sync-package-skills.mjs"
 echo "  ✓ All packages built (including UI + skills)"
 
 # ── Step 5: Build CLI bundle ─────────────────────────────────────────────────
@@ -314,7 +311,7 @@ if [ "$dry_run" = true ]; then
   echo ""
   echo "  Preview what would be published:"
   for dir in packages/shared packages/adapter-utils packages/db \
-             packages/adapters/claude-local packages/adapters/codex-local packages/adapters/opencode-local packages/adapters/openclaw-gateway \
+             packages/adapters/claude-local packages/adapters/codex-local packages/adapters/cursor-local packages/adapters/opencode-local packages/adapters/pi-local packages/adapters/openclaw-gateway \
              server cli; do
     echo "  --- $dir ---"
     cd "$REPO_ROOT/$dir"
@@ -363,9 +360,7 @@ fi
 
 # Remove temporary build artifacts before committing (these are only needed during publish)
 rm -rf "$REPO_ROOT/server/ui-dist"
-for pkg_dir in server packages/adapters/claude-local packages/adapters/codex-local; do
-  rm -rf "$REPO_ROOT/$pkg_dir/skills"
-done
+node "$REPO_ROOT/scripts/sync-package-skills.mjs" --clean
 
 if [ "$canary" = false ]; then
   # Stage only release-related files (avoid sweeping unrelated changes with -A)

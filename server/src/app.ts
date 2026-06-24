@@ -152,7 +152,7 @@ export async function createApp(
       appType: "spa",
       server: {
         middlewareMode: true,
-        allowedHosts: privateHostnameGateEnabled ? Array.from(privateHostnameAllowSet) : undefined,
+        allowedHosts: privateHostnameGateEnabled ? Array.from(privateHostnameAllowSet) : (opts.allowedHostnames.length > 0 ? opts.allowedHostnames : undefined),
       },
     });
 

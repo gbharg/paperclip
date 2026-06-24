@@ -38,6 +38,8 @@
   "scripts": {
     "build": "tsc",
     "clean": "rm -rf dist",
+    "prepack": "node ../../../scripts/sync-package-skills.mjs --target .",
+    "postpack": "node ../../../scripts/sync-package-skills.mjs --clean --target .",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

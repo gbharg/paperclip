@@ -26,6 +26,8 @@
     "dev:watch": "PAPERCLIP_MIGRATION_PROMPT=never tsx watch --ignore ../ui/node_modules --ignore ../ui/.vite --ignore ../ui/dist src/index.ts",
     "build": "tsc",
     "clean": "rm -rf dist",
+    "prepack": "node ../scripts/sync-package-skills.mjs --target .",
+    "postpack": "node ../scripts/sync-package-skills.mjs --clean --target .",
     "start": "node dist/index.js",
     "typecheck": "tsc --noEmit"
   },
